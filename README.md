@@ -18,7 +18,8 @@ runs **completely offline**.
 > data or your system. No support is offered, and there is no affiliation with
 > Nitrokey GmbH.
 
-> **Verified by a human.** Every step in this README was reviewed and tested on
+## 👁️‍🗨️ Verified by a human
+> Every step in this README was reviewed and tested on
 > a real Nitrokey 3C NFC before publication — the build, the four-step update
 > flow, the troubleshooting entries, and the udev/symlink setup. Nothing here is
 > untested or speculative.

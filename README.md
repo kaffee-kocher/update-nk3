@@ -24,39 +24,13 @@ runs **completely offline**.
 
 ---
 
-## Repository contents
+## Required files
 
 | File | Purpose |
 |---|---|
 | `Containerfile` | Builds the `nitropy` image (pinned Alpine base, pinned pynitrokey, baked firmware, non-root user) |
+| `41-nitrokey.rules` |[ official udev rules](https://github.com/Nitrokey/nitrokey-udev-rules/blob/main/41-nitrokey.rules) |
 | `42-nitrokey-symlink.rules` | Local drop-in: stable `/dev/nitrokey` symlinks for firmware and bootloader modes |
-| `README.md` | This file |
-
-The upstream Nitrokey udev rules (`41-nitrokey.rules`) are **not** vendored here —
-install them from the original repository:
-https://github.com/Nitrokey/nitrokey-udev-rules
-
-## Design at a glance
-
-- **Base image** pinned by digest (`alpine:3.25.1@sha256:…`) → immutable, auditable.
-- **pynitrokey** pinned to an exact version (`0.15.1`), installed via `pipx`.
-- **Firmware** downloaded at **build time** (`nitropy nk3 fetch-update`), checksummed,
-  and renamed to `/firmware/nk3.zip` in the image → runtime needs no network and no volume mounts.
-- **Non-root** runtime user whose UID is baked in at build time via
-  `--build-arg UID=$(id -u)`, paired with `--userns=keep-id` so the container
-  identity matches the host user that the udev `uaccess` ACL grants.
-- **Runtime hardening**: `--network=none`, `--read-only`, `--tmpfs /tmp`,
-  `--cap-drop=all`, `--security-opt no-new-privileges`, default seccomp profile,
-  default SELinux `container_t` domain.
-- **Stable device path**: a udev drop-in creates `/dev/nitrokey` (and
-  `/dev/nitrokey-firmware` / `/dev/nitrokey-bootloader`) symlinks pointing at the
-  current hidraw node, so the `podman run` command never hardcodes `hidrawN`.
-- **Two container runs per update**: one to read the version and reboot the key
-  into bootloader mode, one to flash. A container's `/dev` is frozen at start, so
-  the mandatory bootloader re-enumeration has to happen *between* runs.
-- **Trust chain**: the firmware image is signature-verified by nitropy *and* by the
-  device bootloader; the top-level pynitrokey wheel is immutable on PyPI
-  (fixed filename, provenance-attested upload).
 
 ## Host preparation
 
@@ -276,9 +250,27 @@ firmware version).
 
 Three deliberate, auditable changes; nothing moves implicitly.
 
+## Design at a glance
 
-
----
+- **Base image** pinned by digest (`alpine:3.25.1@sha256:…`) → immutable, auditable.
+- **pynitrokey** pinned to an exact version (`0.15.1`), installed via `pipx`.
+- **Firmware** downloaded at **build time** (`nitropy nk3 fetch-update`), checksummed,
+  and renamed to `/firmware/nk3.zip` in the image → runtime needs no network and no volume mounts.
+- **Non-root** runtime user whose UID is baked in at build time via
+  `--build-arg UID=$(id -u)`, paired with `--userns=keep-id` so the container
+  identity matches the host user that the udev `uaccess` ACL grants.
+- **Runtime hardening**: `--network=none`, `--read-only`, `--tmpfs /tmp`,
+  `--cap-drop=all`, `--security-opt no-new-privileges`, default seccomp profile,
+  default SELinux `container_t` domain.
+- **Stable device path**: a udev drop-in creates `/dev/nitrokey` (and
+  `/dev/nitrokey-firmware` / `/dev/nitrokey-bootloader`) symlinks pointing at the
+  current hidraw node, so the `podman run` command never hardcodes `hidrawN`.
+- **Two container runs per update**: one to read the version and reboot the key
+  into bootloader mode, one to flash. A container's `/dev` is frozen at start, so
+  the mandatory bootloader re-enumeration has to happen *between* runs.
+- **Trust chain**: the firmware image is signature-verified by nitropy *and* by the
+  device bootloader; the top-level pynitrokey wheel is immutable on PyPI
+  (fixed filename, provenance-attested upload).
 
 ## Troubleshooting
 
@@ -299,7 +291,6 @@ Three deliberate, auditable changes; nothing moves implicitly.
 | `--device /dev/usb` → no such device | The path is `/dev/bus/usb` on Fedora systems (or omit it) |
 | `/dev/nitrokey` missing after install | `sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=hidraw --action=add`, or replug the key |
 
----
 
 ## Caveats and limitations
 
@@ -321,8 +312,6 @@ Three deliberate, auditable changes; nothing moves implicitly.
 - No affiliation with Nitrokey GmbH. The upstream udev rules are from the Nitrokey
   project (CC0-1.0), fetched from their repository rather than vendored here; the
   Containerfile and this README are provided as-is, without warranty.
-
----
 
 ## Credits / upstream
 

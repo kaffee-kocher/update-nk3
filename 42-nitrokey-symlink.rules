@@ -1,0 +1,17 @@
+# Stable device symlinks for a Nitrokey 3 (3A/3C, firmware + bootloader).
+#
+# Install:
+#   sudo cp 42-nitrokey-symlink.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload
+#   sudo udevadm trigger --subsystem-match=hidraw --action=add   # or replug the key
+#
+# Result:
+#   /dev/nitrokey             -> hidrawN  (whichever state the key is in)
+#   /dev/nitrokey-firmware    -> hidrawN  (normal mode, 20a0:42b2)
+#   /dev/nitrokey-bootloader  -> hidrawN  (bootloader mode, 20a0:42dd)
+
+# Firmware mode (Nitrokey 3A Mini/3A NFC/3C NFC, 20a0:42b2)
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="20a0", ATTRS{idProduct}=="42b2", SYMLINK+="nitrokey nitrokey-firmware"
+
+# Bootloader mode (Nitrokey 3A NFC Bootloader/3C NFC Bootloader, 20a0:42dd)
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="20a0", ATTRS{idProduct}=="42dd", SYMLINK+="nitrokey nitrokey-bootloader"

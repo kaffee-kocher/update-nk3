@@ -8,7 +8,8 @@ Everything runs in a short-lived, hardened, rootless Podman container. The
 firmware image is baked into the container at build time, so the flash itself
 runs **completely offline**.
 
-> **Disclaimer — use at your own risk.** This README is an account of what
+## ⚠️ Disclaimer — use at your own risk
+> This README is an account of what
 > worked on one specific machine, published for information only. Nothing is
 > granted, guaranteed or warranted: not fitness for purpose, not completeness,
 > not correctness, not that a firmware update will succeed or that the device
